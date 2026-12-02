@@ -15,8 +15,9 @@ Restart 1;
 Rule1
   ON System#Boot DO var1 0 ENDON
   ON mqtt#connected DO Subscribe HzOn, tasmota/tele/tasmota_BDC5E0/STATE, POWER ENDON
-  ON Event#HzOn=ON DO IF (%var1%==0) Power1 1; var1 1 ENDIF ENDON
-  ON Event#HzOn=OFF DO IF (%var1%==1) Power1 0; var1 0 ENDIF ENDON
-  ON Button1#state=10 DO Backlog Publish tasmota/cmnd/tasmota_BDC5E0/POWER 2; Power1 2 ENDON
+  ON Power1#state DO var1 %value% ENDON
+  ON Event#HzOn=ON DO IF (%var1%==0) Power1 1 ENDIF ENDON
+  ON Event#HzOn=OFF DO IF (%var1%==1) Power1 0 ENDIF ENDON
+  ON Button1#state=10 DO IF (%var1%==1) Publish tasmota/cmnd/tasmota_BDC5E0/POWER OFF; Power1 0 ELSE Publish tasmota/cmnd/tasmota_BDC5E0/POWER ON; Power1 1 ENDIF ENDON
 
 -#
