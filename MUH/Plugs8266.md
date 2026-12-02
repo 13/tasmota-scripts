@@ -113,6 +113,9 @@ Rule2
 - sunrise off
 - change sunrise/sunset +-Minutes
 - Under 10 Lux turn on Light
+- var2 = last relay state; seeded from Power1#Boot because PowerOnState 1 switches the
+  relay on at boot while var2 starts empty (= 0), so `var1 0` never differed and daylight
+  never turned it off
 
 ```
 Backlog
@@ -126,9 +129,10 @@ PowerDelta 5; PowerOnState 1;
 Restart 1;
 
 Rule1
+  ON Power1#Boot DO var2 %value% ENDON
   ON mqtt#connected DO Subscribe LightLux, muh/wst/data/B327, light_klx ENDON
   ON Event#LightLux<10 DO var1 1 ENDON
-  ON Event#LightLux>10 DO var1 0 ENDON
+  ON Event#LightLux>=10 DO var1 0 ENDON
   ON var1#state!=%var2% DO Backlog var2 %value%; Power %value% ENDON
 
 Rule1 1
